@@ -24,7 +24,7 @@ person, and always shows which words are really theirs.
 
 ```bash
 pip install -e ".[backup]"          # or run with python3 -m ido.cli
-ido init --name "Your Name" --birth 1980-03-14 --preferred "Your Name"
+ido init --name "Your Name" --birth 1980-03-14 --preferred "Your Name" --language he   # or en
 ido person add Noa --relation child --birth 2005-09-10 --child
 ido interview                       # the lifelong biographer asks; you tell stories
 ido journal "Today Noa beat me at chess, fair and square."

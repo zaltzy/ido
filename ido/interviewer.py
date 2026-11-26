@@ -17,7 +17,8 @@ import sqlite3
 from dataclasses import dataclass
 from importlib import resources
 
-from . import auth, chronicle, llm
+from . import auth, chronicle, i18n, llm
+from .i18n import t
 from .core import IdoError, Principal, Vault, age_on, jl, new_id, utcnow
 
 EMOTION_WORDS = set("""afraid angry anxious ashamed proud happy sad scared lonely loved hurt
@@ -29,9 +30,9 @@ helpless betrayed panicked elated depressed shocked""".split())
 SESSION_LENGTH = {"daily": 1, "extended": 8, "journal": 0, "voice": 1}
 
 
-def bank() -> dict:
-    return json.loads(resources.files("ido").joinpath("data/question_bank.json")
-                      .read_text(encoding="utf-8"))
+def bank(lang: str = "en") -> dict:
+    name = "data/question_bank.he.json" if lang == "he" else "data/question_bank.json"
+    return json.loads(resources.files("ido").joinpath(name).read_text(encoding="utf-8"))
 
 
 @dataclass
@@ -137,7 +138,7 @@ def _insert(vault: Vault, q: Question, priority: int, session_id: str | None) ->
 def candidate_questions(vault: Vault) -> list[tuple[int, Question]]:
     """Score possible next questions; lower coverage = higher priority."""
     cov = coverage(vault)
-    b = bank()
+    b = bank(i18n.vault_lang(vault))
     asked = _asked_texts(vault)
     out: list[tuple[int, Question]] = []
     for theme, qs in b["themes"].items():
@@ -165,10 +166,10 @@ def candidate_questions(vault: Vault) -> list[tuple[int, Question]]:
                             Question(new_id(), text, "relationships", None, p["id"], "gap")))
                 break
     for period, n in cov["periods"].items():
-        label = period.replace("_", " ")
-        label = label if period[0].isdigit() else label
+        phrases = b.get("period_phrases", {})
+        label = phrases.get(period) or period.replace("_", " ")
         for tmpl in b["per_period"]:
-            text = tmpl.format(decade=label)
+            text = tmpl.format(decade=label, when=label)
             if text not in asked:
                 out.append((95 - min(n, 10) * 9, Question(new_id(), text, "everyday_life", period,
                                                           None, "gap")))
@@ -247,11 +248,11 @@ def _is_child(vault: Vault, person_id: str) -> bool:
 
 
 def _facet_for(question_text: str) -> str:
-    b = bank()["per_child"]
-    for facet, tmpl in b.items():
-        prefix = tmpl.split("{child}")[0]
-        if question_text.startswith(prefix):
-            return facet
+    for lang in i18n.LANGS:
+        for facet, tmpl in bank(lang)["per_child"].items():
+            prefix = tmpl.split("{child}")[0]
+            if question_text.startswith(prefix):
+                return facet
     return "shared_experience"
 
 
@@ -265,6 +266,7 @@ def follow_ups(vault: Vault, actor: Principal, qrow: sqlite3.Row, answer_text: s
                                     (parent["follow_up_of"],)).fetchone()
     if depth >= 3:
         return []
+    lang = i18n.text_lang(answer_text, i18n.vault_lang(vault))
     words = re.findall(r"[\w']+", answer_text)
     lower = {w.lower() for w in words}
     texts: list[str] = []
@@ -275,30 +277,34 @@ def follow_ups(vault: Vault, actor: Principal, qrow: sqlite3.Row, answer_text: s
     names = [w for w in words if w[:1].isupper() and len(w) > 2 and w.lower() not in known
              and w not in sentence_starts and w.lower() not in _COMMON_CAPS]
     for name in list(dict.fromkeys(names))[:1]:
-        texts.append(f"You mentioned {name}. Who is {name} to you, and what should your family "
-                     f"know about them?")
-    feelings = sorted(lower & EMOTION_WORDS)
+        texts.append(t(lang, "fu_person", who=name))
+    if lang == "he":
+        # Hebrew has no capital letters: ask about people when the story mentions others
+        if not names and len(words) >= 12 and re.search(
+                r"(חבר|חברה|סבא|סבתא|דוד|דודה|מורה|שכן|שכנה|אח|אחות|בן דוד|בת דודה|מפקד|בוס)", answer_text):
+            texts.append(t(lang, "fu_people_generic"))
+        stripped = {w[1:] for w in lower if len(w) > 3} | lower
+        feelings = [e for e in i18n.HEBREW_EMOTIONS if e in stripped]
+    else:
+        feelings = sorted(lower & EMOTION_WORDS)
     if feelings:
-        texts.append(f"You said you felt {feelings[0]}. What was underneath that feeling?")
+        texts.append(t(lang, "fu_feeling", feeling=feelings[0]))
     if len(words) < 40:
-        texts.append("Can you take me back there? Where were you, who was with you, "
-                     "and what did it look and sound like?")
+        texts.append(t(lang, "fu_scene"))
     if re.search(r"\b(19|20)\d{2}\b", answer_text):
-        texts.append("What else was happening in your life around then?")
+        texts.append(t(lang, "fu_year"))
     if not feelings:
-        texts.append("How did that change you, if it did?")
+        texts.append(t(lang, "fu_change"))
     backend = llm.backend_from_config(vault)
     if backend.available() and len(texts) < 3:
-        gen = backend.generate(
-            "You are a gentle biographer. Ask ONE short follow-up question that invites a "
-            "concrete story. Do not summarize, do not praise, output only the question.",
-            f"Question: {qrow['text']}\nAnswer: {answer_text}")
+        gen = backend.generate(t(lang, "llm_followup"),
+                               f"Question: {qrow['text']}\nAnswer: {answer_text}")
         gen = (gen or "").strip().split("\n")[0]
         if gen.endswith("?") and len(gen) < 240:
             texts.append(gen)
     out = []
-    for i, t in enumerate(texts[:3]):
-        q = Question(new_id(), t, qrow["theme"], qrow["period"], qrow["person_id"], "follow_up",
+    for i, text in enumerate(texts[:3]):
+        q = Question(new_id(), text, qrow["theme"], qrow["period"], qrow["person_id"], "follow_up",
                      qrow["id"])
         out.append(_insert(vault, q, 120 - depth * 10 - i, qrow["session_id"]))
     return out
@@ -327,7 +333,7 @@ def journal(vault: Vault, actor: Principal, text: str, title: str | None = None,
     from .core import today
     d = date_start or today()
     m = chronicle.MemoryInput(
-        title=title or f"Journal {d}", body=text, source_type="journal", source_ref=d,
+        title=title or t(i18n.vault_lang(vault), "journal_title", date=d), body=text, source_type="journal", source_ref=d,
         authenticity="original_statement", date_text=d, date_start=d, date_end=d,
         date_precision="day", themes=themes or ["everyday_life"], visibility=visibility)
     return chronicle.add_memory(vault, actor, m)
@@ -357,26 +363,27 @@ def voice_entry(vault: Vault, actor: Principal, audio_path: str, title: str,
     return chronicle.add_memory(vault, actor, m)
 
 
-def render_dashboard(cov: dict) -> str:
-    lines = ["# Life coverage", "",
-             "Counts of what is documented. This is not a measure of a person.", "",
-             f"Life memories: {cov['memories']}", "", "## Themes"]
-    for t, n in cov["themes"].items():
-        lines.append(f"- {t.replace('_', ' ')}: {n}" + ("   ← undocumented" if n == 0 else ""))
-    lines += ["", "## Life periods"]
+def render_dashboard(cov: dict, lang: str = "en") -> str:
+    L = lambda k: t(lang, k)  # noqa: E731
+    und = f"   ← {L('dash_undocumented')}"
+    lines = [f"# {L('dash_title')}", "", L("dash_note"), "",
+             f"{L('dash_memories')}: {cov['memories']}", "", f"## {L('dash_themes')}"]
+    for th, n in cov["themes"].items():
+        lines.append(f"- {i18n.label(lang, 'theme', th)}: {n}" + (und if n == 0 else ""))
+    lines += ["", f"## {L('dash_periods')}"]
     for p, n in cov["periods"].items():
-        lines.append(f"- {p.replace('_', ' ')}: {n}" + ("   ← undocumented" if n == 0 else ""))
+        lines.append(f"- {i18n.label(lang, 'period', p)}: {n}" + (und if n == 0 else ""))
     if cov["people"]:
-        lines += ["", "## People"]
+        lines += ["", f"## {L('dash_people')}"]
         lines += [f"- {name}: {n}" for name, n in cov["people"].items()]
     for child, facets in cov["children"].items():
         lines += ["", f"## {child}"]
-        lines += [f"- {f.replace('_', ' ')}: {n}" for f, n in facets.items()]
-    lines += ["", "## Identity traits"]
-    lines += [f"- {c.replace('_', ' ')}: {n}" for c, n in cov["traits"].items()]
+        lines += [f"- {i18n.label(lang, 'facet', f)}: {n}" for f, n in facets.items()]
+    lines += ["", f"## {L('dash_traits')}"]
+    lines += [f"- {i18n.label(lang, 'trait', c)}: {n}" for c, n in cov["traits"].items()]
     if cov["media"]:
-        lines += ["", "## Original media"]
+        lines += ["", f"## {L('dash_media')}"]
         lines += [f"- {k}: {n}" for k, n in cov["media"].items()]
-    lines += ["", f"## Unresolved questions ({len(cov['open_questions'])})"]
+    lines += ["", f"## {L('dash_open')} ({len(cov['open_questions'])})"]
     lines += [f"- {q['text']}" for q in cov["open_questions"][:20]]
     return "\n".join(lines)

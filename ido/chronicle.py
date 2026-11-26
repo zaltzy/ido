@@ -282,18 +282,18 @@ def search_memories(vault: Vault, viewer: Principal, query: str, limit: int = 8,
                     ) -> list[sqlite3.Row]:
     """Full-text search restricted to what ``viewer`` may see.
     ``until``: only memories whose events end on/before this date."""
-    terms = [t for t in re.findall(r"\w+", query.lower()) if len(t) > 2 and t not in _STOP]
+    terms = query_terms(query)
     rows: list[sqlite3.Row] = []
     if terms:
-        fts_q = " OR ".join(f'"{t}"*' for t in terms)
+        fts_q = " OR ".join('"' + t.replace('"', '') + '"' for t in terms)
         rows = vault.conn.execute(
             "SELECT m.*, bm25(memory_fts) AS score FROM memory_fts JOIN memories m"
             " ON m.id = memory_fts.memory_id WHERE memory_fts MATCH ? ORDER BY score LIMIT 200",
             (fts_q,)).fetchall()
-    # also match people mentioned by name / nickname
+    # also match people mentioned by name / nickname (Hebrew prefixes allowed: לנועה, ונועה)
     for p in vault.conn.execute("SELECT id, name, nicknames FROM people").fetchall():
         names = [p["name"].lower(), *[n.lower() for n in jl(p["nicknames"])]]
-        if any(re.search(rf"\b{re.escape(n)}\b", query.lower()) for n in names):
+        if any(re.search(rf"(?<!\w)[והשבלכמ]{{0,2}}{re.escape(n)}(?!\w)", query.lower()) for n in names):
             rows += vault.conn.execute(
                 "SELECT m.*, -5.0 AS score FROM memories m JOIN memory_people mp"
                 " ON mp.memory_id = m.id WHERE mp.person_id = ?", (p["id"],)).fetchall()
@@ -308,6 +308,33 @@ def search_memories(vault: Vault, viewer: Principal, query: str, limit: int = 8,
             out.append(r)
         if len(out) >= limit:
             break
+    return out
+
+
+def query_terms(query: str) -> list[str]:
+    """Search terms of 3+ characters. Hebrew words lose attached prefix
+    letters (ו, ה, ב, ל, מ, ש, כ) so "בבית" also finds "בית"."""
+    from .i18n import HEBREW_STOP, has_hebrew
+    out: list[str] = []
+    for w in re.findall(r"\w+", query.lower()):
+        if w in _STOP or w in HEBREW_STOP:
+            continue
+        variants = [w]
+        if has_hebrew(w):
+            # one prefix letter off, keeping >= 3 letters; two (ו+ב, ש+ה...) if >= 3 remain
+            if len(w) >= 4 and w[0] in "והבלמשכ":
+                variants.append(w[1:])
+            if len(w) >= 5 and w[0] in "והבלמשכ" and w[1] in "הבלמכ":
+                variants.append(w[2:])
+            # plural / feminine endings: החלטות -> החלט (matches החלטה), ילדים -> ילד
+            for v in list(variants):
+                if len(v) >= 5 and v.endswith(("ות", "ים")):
+                    variants.append(v[:-2])
+                elif len(v) >= 4 and v.endswith(("ה", "ת")):
+                    variants.append(v[:-1])
+        for v in variants:
+            if len(v) >= 3 and v not in out and v not in HEBREW_STOP:
+                out.append(v)
     return out
 
 

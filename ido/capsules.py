@@ -160,8 +160,10 @@ def notifications(vault: Vault, recipient: Principal) -> list[str]:
         return []
     s = vault.subject()
     name = s["preferred_name"] or s["full_name"]
-    return [f"There {'is' if n == 1 else 'are'} {n} message{'s' if n != 1 else ''} from {name} "
-            f"you can open whenever you choose — or never. There's no rush."]
+    from .i18n import t, vault_lang
+    lang = vault_lang(vault)
+    return [t(lang, "capsule_notice_one", name=name) if n == 1
+            else t(lang, "capsule_notice_many", name=name, n=n)]
 
 
 def guardian_approve(vault: Vault, guardian: Principal, capsule_id: str) -> None:

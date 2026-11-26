@@ -34,5 +34,6 @@ Run `python3 -m pytest -q`. All tests run offline with no model installed.
 | 12 | Family feedback with consent, never redefines identity | `test_family_feedback_needs_consent_and_never_redefines_identity` |
 | 6, 9 | Phone web interface: login, interview, uploads, capsules, labelled talk, access control, CSRF, no engagement mechanics | `test_web.py` (all tests) |
 | 2, 9 | Importing existing digital life: only the subject's words, AI replies excluded, private until published, idempotent, suggestions never auto-applied | `test_importers.py` (all tests) |
+| all | Hebrew: interviewer, gender-neutral bank, prefix/suffix search, labelled talk, Hebrew safety (ERAN 1201), RTL web, eval, v1→v2 migration | `test_hebrew.py` (all tests) |
 | — | End-to-end CLI (owner + family) | `test_cli.py::test_owner_and_family_cli_end_to_end` |
 | — | Tamper-evident audit | `test_audit_log_is_append_only_and_chained`, `test_memory_corrections_are_traceable` |

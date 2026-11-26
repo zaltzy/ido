@@ -43,7 +43,11 @@ Status key: ✅ done · 🟡 partial · ⬜ not started
   X/Twitter, ChatGPT and Claude (own prompts only), notes folders. Only the subject's words;
   private until published; idempotent re-import; style suggestions (`test_importers.py`)
 - ⬜ Importers: Google Takeout (Gmail, Photos EXIF dates), Telegram, email mbox, calendar
-- ⬜ Hebrew question bank and interface (the interviewer is English-only today)
+- ✅ Hebrew throughout (`test_hebrew.py`): gender-neutral question bank, Hebrew follow-ups,
+  RTL web UI, Hebrew talk/safety (ERAN 1201), Hebrew search (trigram index + prefixes/suffixes),
+  Hebrew evaluation cases, schema v2 migration
+- ⬜ Owner command-line output beyond the interview loop is still English
+- ⬜ Error messages raised deep in the core are still English
 - ⬜ Places (gazetteer-free, user-entered) and map-free location timeline
 
 ## M5 — Authentic media preservation (priority 5) ✅ / 🟡

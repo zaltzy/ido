@@ -1,4 +1,4 @@
--- IDO.OS identity vault schema  (format: ido-vault, schema_version 1)
+-- IDO.OS identity vault schema  (format: ido-vault, schema_version 2)
 --
 -- This file is the authoritative, human-readable definition of the vault
 -- database. It is shipped inside every export so a future reader can
@@ -152,8 +152,10 @@ CREATE TABLE IF NOT EXISTS grants (
     PRIMARY KEY (item_type, item_id, principal_id)
 );
 
+-- Substring (trigram) index: works for Hebrew, where prefixes attach to
+-- words ("בבית" contains "בית"), and for any other language. Needs SQLite 3.34+.
 CREATE VIRTUAL TABLE IF NOT EXISTS memory_fts USING fts5(
-    memory_id UNINDEXED, title, body, themes, tokenize = 'unicode61'
+    memory_id UNINDEXED, title, body, themes, tokenize = 'trigram'
 );
 
 -- Identity traits: values, beliefs, opinions, humor, phrases, habits,

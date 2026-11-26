@@ -16,6 +16,21 @@ from . import auth, capsules, chronicle, identity, media, talk
 from .cli import default_vault
 from .core import IdoError, Principal, Vault
 
+HELP_HE = """
+  פשוט לכתוב שאלה.
+  /memories <מילים>   חיפוש בזיכרונות המתועדים
+  /recordings         הקלטות מקוריות
+  /photos             תמונות מקוריות
+  /messages           הודעות שהושארו (נפתחות רק כשבוחרים)
+  /open <id>          פתיחת הודעה
+  /later <id>         לשמור הודעה לאחר כך
+  /decline <id>       לא עכשיו (אפשר לחזור לזה תמיד)
+  /then <תווית>       לדבר עם גרסה מוקדמת יותר, למשל /then age 40
+  /forget             מחיקת היסטוריית השיחות שלי
+  /pause              השהיית הגישה (אפשר לחזור אחר כך)
+  /stop               יציאה
+"""
+
 HELP = """
   Just type to ask a question.
   /memories <words>   look through documented memories
@@ -45,8 +60,13 @@ def _name(v: Vault) -> str:
 def talk_loop(v: Vault, me: Principal, snapshot: str | None) -> None:
     sess = talk.TalkSession(v, me, snapshot)
     name = _name(v)
-    print(f"\n{name}'s archive." + (f"  (as of: {sess.snapshot['label']})" if sess.historical else ""))
-    print("Type /help for options. Every answer shows what is really theirs.\n")
+    he = v.config().get("language") == "he"
+    if he:
+        print(f"\nהארכיון של {name}." + (f"  (כפי שתועד עד: {sess.snapshot['label']})" if sess.historical else ""))
+        print("‏/help לאפשרויות. כל תשובה מראה מה באמת שייך ל" + name + ".\n")
+    else:
+        print(f"\n{name}'s archive." + (f"  (as of: {sess.snapshot['label']})" if sess.historical else ""))
+        print("Type /help for options. Every answer shows what is really theirs.\n")
     for n in capsules.notifications(v, me):
         print(f"  {n}\n")
     while True:
@@ -60,7 +80,7 @@ def talk_loop(v: Vault, me: Principal, snapshot: str | None) -> None:
         if line in ("/stop", "/quit", "/exit"):
             return
         if line == "/help":
-            print(HELP)
+            print(HELP_HE if he else HELP)
         elif line.startswith("/memories"):
             q = line[len("/memories"):].strip()
             rows = chronicle.search_memories(v, me, q) if q else chronicle.timeline(v, me)[:15]

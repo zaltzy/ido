@@ -105,6 +105,7 @@ priority 10 work while earlier milestones in `ROADMAP.md` are open.
 | `ido/representative.py` | Gate for (future) professional actions; refuses in legacy |
 | `ido/cli.py` | `ido` — subject/steward command center |
 | `ido/family_cli.py` | `ido-family` — the separate family-facing interface |
+| `ido/i18n.py` | English/Hebrew strings, label names, Hebrew stop-words and emotion words |
 | `ido/importers.py` | Import WhatsApp, social, AI-chat and notes exports: own words only, private by default |
 | `ido/web.py` | `ido serve` — phone-friendly web UI (no JS); owner and family views |
 
@@ -119,6 +120,13 @@ priority 10 work while earlier milestones in `ROADMAP.md` are open.
 - After any privacy deletion call `vault.scrub()` so the text is gone from
   disk (FTS segments, WAL, free pages).
 - Do not use gendered pronouns for the subject in system text; use the name.
+- Every user-facing string goes through `i18n` (English and Hebrew). Hebrew text
+  must not guess gender: use second-person past tense, `שלך`, infinitives and
+  noun phrases ("במילים של עידו"), never `אתה`/imperatives toward the subject
+  or family. Family replies follow the language the question was asked in.
+- Safety rules (distress, inheritance, medical/legal/financial decisions,
+  alive questions, generated-text filter) must exist in every supported
+  language, with tests. Crisis resources must fit the language's region.
 - Schema changes: bump `SCHEMA_VERSION`, add a migration step in
   `Vault._migrate`, update `docs/SCHEMA.md` notes and the export format.
 

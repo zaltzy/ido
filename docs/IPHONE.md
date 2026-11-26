@@ -35,7 +35,7 @@ not encrypted.
 3. In a-Shell:
    ```bash
    cd ido-claude-ido-os-legacy-vision-7uhadm    # the unzipped folder
-   python3 -m ido.cli init --name "Your Name" --birth 1980-03-14 --preferred "Ido"
+   python3 -m ido.cli init --name "Your Name" --birth 1980-03-14 --preferred "Ido" --language he
    python3 -m ido.cli serve
    ```
 4. Switch to Safari and open `http://127.0.0.1:8765`.

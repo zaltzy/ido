@@ -197,7 +197,25 @@ system is fully functional in extractive mode. The persona spec
 JSON plus rendered text, so a future model can be swapped in and evaluated
 against the same cases.
 
-## 10. Professional representation (last priority)
+## 10. Languages
+
+English and Hebrew are fully supported (`ido/i18n.py`, `config.json: language`).
+- The interviewer has a separate Hebrew question bank
+  (`ido/data/question_bank.he.json`), written in gender-neutral Hebrew. Follow-ups
+  detect Hebrew emotion words through attached prefixes ("וכעסתי").
+- Full-text search uses an FTS5 **trigram** index (schema v2), which matches
+  substrings in any language. Query terms are expanded for Hebrew prefixes
+  (ו, ה, ב, ל, מ, ש, כ) and plural/feminine endings, so "בבית" finds "הבית"
+  and "החלטות" finds "החלטה". Vaults created with schema v1 are migrated
+  automatically on open.
+- Safety classification and the generated-text filter have Hebrew rules. The
+  distress response points to Israeli services (ERAN 1201, SAHAR, MDA 101).
+  Financial and legal notices trigger only on a request for a *decision*, not
+  on a mere mention of the topic.
+- Family replies are given in the language the question was written in; the
+  web interface switches to right-to-left for Hebrew.
+
+## 11. Professional representation (last priority)
 
 `representative.py` is the single gate for any future workplace automation.
 Actions are *proposed*, the living subject *approves*, and only approved

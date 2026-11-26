@@ -23,7 +23,7 @@ from importlib import resources
 from pathlib import Path
 from typing import Any, Iterator
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 FORMAT = "ido-vault"
 
 LIVING = "living"
@@ -172,7 +172,8 @@ class Vault:
 
     @classmethod
     def create(cls, path: Path | str, full_name: str, birth_date: str | None,
-               owner_passphrase: str, preferred_name: str | None = None) -> "Vault":
+               owner_passphrase: str, preferred_name: str | None = None,
+               language: str = "en") -> "Vault":
         from . import auth  # local import to avoid a cycle
 
         p = Path(path)
@@ -201,6 +202,7 @@ class Vault:
         default_config = {
             "inference": {"backend": "none", "model": "", "host": "http://127.0.0.1:11434"},
             "legacy": {"waiting_period_days": 30},
+            "language": language if language in ("en", "he") else "en",
         }
         (p / "config.json").write_text(json.dumps(default_config, indent=2) + "\n", encoding="utf-8")
         v = cls(p)
@@ -208,11 +210,23 @@ class Vault:
         return v
 
     def _migrate(self) -> None:
-        # Idempotent: schema uses IF NOT EXISTS. Future versions add steps here.
+        # Idempotent: schema uses IF NOT EXISTS. Versioned steps follow.
         self.conn.executescript(schema_sql())
         ver = int(self.meta("schema_version") or 0)
         if ver > SCHEMA_VERSION:
             raise IdoError(f"vault schema {ver} is newer than this software ({SCHEMA_VERSION})")
+        if ver < 2:
+            # v1 -> v2: word index replaced by a trigram (substring) index for Hebrew.
+            with _tx(self.conn):
+                self.conn.execute("DROP TABLE IF EXISTS memory_fts")
+                self.conn.execute("CREATE VIRTUAL TABLE memory_fts USING fts5(memory_id UNINDEXED,"
+                                  " title, body, themes, tokenize = 'trigram')")
+                for r in self.conn.execute("SELECT id, title, body, themes FROM memories"
+                                           " WHERE deleted_at IS NULL").fetchall():
+                    self.conn.execute("INSERT INTO memory_fts(memory_id, title, body, themes)"
+                                      " VALUES (?,?,?,?)",
+                                      (r["id"], r["title"], r["body"], " ".join(jl(r["themes"]))))
+                self.set_meta("schema_version", "2")
 
     def close(self) -> None:
         self.conn.close()

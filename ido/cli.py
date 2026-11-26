@@ -71,7 +71,7 @@ def _multiline(prompt: str) -> str:
 def cmd_init(a):
     p = Path(a.vault)
     pw = _pass("Choose your passphrase (at least 8 characters): ", confirm=True)
-    v = Vault.create(p, a.name, a.birth, pw, a.preferred)
+    v = Vault.create(p, a.name, a.birth, pw, a.preferred, a.language)
     print(f"Created vault for {a.name} at {p}. Mode: living.")
     print("Next: add people (`ido person add`), then start `ido interview`.")
     v.close()
@@ -155,13 +155,15 @@ def cmd_interview(a, v):
     sid = interviewer.start_session(v, me, a.kind)
     n = 0
     limit = interviewer.SESSION_LENGTH[a.kind] or 1
-    print("Answer in as much detail as you like. Blank line twice to finish an answer.")
-    print("Commands: /skip  /later  /quit\n")
+    he = v.config().get("language") == "he"
+    print("אפשר לענות בהרחבה. שתי שורות ריקות מסיימות תשובה." if he else
+          "Answer in as much detail as you like. Blank line twice to finish an answer.")
+    print(("פקודות: /skip לדילוג  /later לפעם אחרת  /quit ליציאה\n") if he else "Commands: /skip  /later  /quit\n")
     try:
         while n < limit + 3:
             q = interviewer.next_question(v, me, sid)
             if q is None:
-                print("No more questions right now.")
+                print("אין שאלות כרגע." if he else "No more questions right now.")
                 break
             ans = _multiline(f"\n{q.text}\n")
             if ans in ("/quit", ""):
@@ -169,10 +171,11 @@ def cmd_interview(a, v):
             if ans in ("/skip", "/later"):
                 interviewer.skip(v, me, q.id, defer=ans == "/later")
                 continue
-            date_text = input("When was this, roughly? (optional) ").strip()
+            date_text = input("מתי זה היה, בערך? (לא חובה) " if he else
+                              "When was this, roughly? (optional) ").strip()
             mid, follow = interviewer.answer(v, me, q.id, ans, date_text=date_text)
             n += 1
-            print(f"Saved in your own words ({mid}).")
+            print(f"נשמר במילים שלך ({mid})." if he else f"Saved in your own words ({mid}).")
             if n >= limit and not follow:
                 break
     finally:
@@ -194,7 +197,8 @@ def cmd_coverage(a, v):
     me = _login(v, a.as_)
     auth.require_steward(v, me, "view coverage")
     cov = interviewer.coverage(v)
-    print(json.dumps(cov, indent=2, ensure_ascii=False) if a.json else interviewer.render_dashboard(cov))
+    print(json.dumps(cov, indent=2, ensure_ascii=False) if a.json else
+          interviewer.render_dashboard(cov, v.config().get("language", "en")))
 
 
 def cmd_media(a, v):
@@ -387,6 +391,8 @@ def cmd_config(a, v):
         inf["backend"] = a.backend
     if a.model is not None:
         inf["model"] = a.model
+    if a.language:
+        cfg["language"] = a.language
     if a.host:
         inf["host"] = a.host
     v.save_config(cfg)
@@ -480,6 +486,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--name", required=True)
     s.add_argument("--birth", help="YYYY-MM-DD")
     s.add_argument("--preferred")
+    s.add_argument("--language", default="en", choices=["en", "he"],
+                   help="language of interviews and the family experience (he = Hebrew)")
 
     sub.add_parser("status")
 
@@ -619,6 +627,7 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("config", help="local inference backend")
     s.add_argument("--backend", choices=["none", "ollama", "openai-compatible"])
     s.add_argument("--model"); s.add_argument("--host")
+    s.add_argument("--language", choices=["en", "he"])
 
     sub.add_parser("audit", help="verify the tamper-evident audit log")
 
