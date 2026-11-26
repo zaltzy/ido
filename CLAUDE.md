@@ -105,6 +105,7 @@ priority 10 work while earlier milestones in `ROADMAP.md` are open.
 | `ido/representative.py` | Gate for (future) professional actions; refuses in legacy |
 | `ido/cli.py` | `ido` — subject/steward command center |
 | `ido/family_cli.py` | `ido-family` — the separate family-facing interface |
+| `ido/importers.py` | Import WhatsApp, social, AI-chat and notes exports: own words only, private by default |
 | `ido/web.py` | `ido serve` — phone-friendly web UI (no JS); owner and family views |
 
 ## Conventions

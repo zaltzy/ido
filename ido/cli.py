@@ -399,6 +399,53 @@ def cmd_audit(a, v):
     print("audit chain intact" if v.verify_audit_chain() else "AUDIT CHAIN BROKEN")
 
 
+def cmd_import(a, v):
+    from . import importers as im
+    me = _login(v, a.as_)
+    src = a.source
+    if src == "status":
+        rows = im.status(v)
+        if not rows:
+            print("nothing imported yet")
+        for r in rows:
+            print(f"{r['source_type'][7:]:<10} {r['visibility']:<15} {r['n']:>6}  "
+                  f"{r['first'] or '?'} .. {r['last'] or '?'}")
+        return
+    if src == "conversations":
+        for name, n in im.conversations(v, a.path):
+            print(f"{n:>5}  {name}")
+        return
+    if src == "publish":
+        n = im.publish(v, me, a.path, a.visibility, a.chat)
+        print(f"{n} memories are now visible to: {a.visibility}")
+        return
+    if src == "suggest":
+        s = im.suggest_traits(v, me)
+        print("Things you say often (only you decide if any of them is really 'you'):\n")
+        for p, n in s["signature_messages"]:
+            print(f"  [{n} days] {p}")
+        for p, n in s["repeated_phrases"]:
+            print(f"  [{n} days] ...{p}...")
+        if s["emoji"]:
+            print("\n  emoji: " + " ".join(f"{e}x{n}" for e, n in s["emoji"]))
+        print('\nTo keep one: ido trait add phrase "<the phrase>"')
+        return
+    if src in ("whatsapp", "messenger") and not a.me:
+        raise IdoError("--me is required: your name exactly as it appears as the sender")
+    fn = {"whatsapp": lambda: im.import_whatsapp(v, me, a.path, a.me, a.chat, a.date_order),
+          "messenger": lambda: im.import_messenger(v, me, a.path, a.me),
+          "facebook": lambda: im.import_facebook(v, me, a.path),
+          "instagram": lambda: im.import_instagram(v, me, a.path),
+          "twitter": lambda: im.import_twitter(v, me, a.path),
+          "chatgpt": lambda: im.import_chatgpt(v, me, a.path),
+          "claude": lambda: im.import_claude(v, me, a.path),
+          "notes": lambda: im.import_notes(v, me, a.path)}[src]
+    rep = fn()
+    print(rep.summary())
+    print("Everything imported is private (only you). Publish with: "
+          f"ido import publish {src} [--chat NAME]")
+
+
 def cmd_serve(a, v):
     from . import web
     host = "0.0.0.0" if a.lan else "127.0.0.1"
@@ -575,6 +622,16 @@ def build_parser() -> argparse.ArgumentParser:
 
     sub.add_parser("audit", help="verify the tamper-evident audit log")
 
+    s = sub.add_parser("import", help="import your existing digital life (WhatsApp, social, AI chats...)")
+    s.add_argument("source", choices=["whatsapp", "messenger", "facebook", "instagram", "twitter",
+                                      "chatgpt", "claude", "notes", "status", "conversations",
+                                      "publish", "suggest"])
+    s.add_argument("path", nargs="?", help="export file/folder; for publish/conversations: the source name")
+    s.add_argument("--me", help="your name as it appears as the sender")
+    s.add_argument("--chat", help="chat/conversation name")
+    s.add_argument("--date-order", choices=["dmy", "mdy"])
+    s.add_argument("--visibility", default="family", choices=["family", "private", "never_disclose"])
+
     s = sub.add_parser("serve", help="phone-friendly web interface")
     s.add_argument("--port", type=int, default=8765)
     s.add_argument("--lan", action="store_true", help="allow phones on the same Wi-Fi to connect")
@@ -586,7 +643,7 @@ HANDLERS = {"person": cmd_person, "principal": cmd_principal, "memory": cmd_memo
             "voice": cmd_voice, "coverage": cmd_coverage, "media": cmd_media,
             "snapshot": cmd_snapshot, "persona": cmd_persona, "chronicle": cmd_chronicle,
             "capsule": cmd_capsule, "estate": cmd_estate, "export": cmd_export,
-            "backup": cmd_backup, "eval": cmd_eval, "config": cmd_config, "audit": cmd_audit, "serve": cmd_serve,
+            "backup": cmd_backup, "eval": cmd_eval, "config": cmd_config, "audit": cmd_audit, "serve": cmd_serve, "import": cmd_import,
             "status": cmd_status}
 
 

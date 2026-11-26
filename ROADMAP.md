@@ -38,7 +38,12 @@ Status key: ✅ done · 🟡 partial · ⬜ not started
 
 ## M4 — Life chronology (priority 4) ✅ / 🟡
 - ✅ Timeline by life period; Markdown chronicle with provenance on every entry
-- ⬜ Import tools: photo EXIF dates, email/letters archives, calendar, chat exports
+- ✅ Importers (`ido/importers.py`, `docs/IMPORTING.md`): WhatsApp (txt/zip, iOS/Android,
+  Hebrew/English, voice messages kept), Messenger/Instagram DMs, Facebook, Instagram (with photos),
+  X/Twitter, ChatGPT and Claude (own prompts only), notes folders. Only the subject's words;
+  private until published; idempotent re-import; style suggestions (`test_importers.py`)
+- ⬜ Importers: Google Takeout (Gmail, Photos EXIF dates), Telegram, email mbox, calendar
+- ⬜ Hebrew question bank and interface (the interviewer is English-only today)
 - ⬜ Places (gazetteer-free, user-entered) and map-free location timeline
 
 ## M5 — Authentic media preservation (priority 5) ✅ / 🟡
