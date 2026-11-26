@@ -1,0 +1,120 @@
+{
+  "format": "ido-question-bank/1",
+  "note": "Questions invite stories, not one-line answers. {person}, {child}, {decade} are filled in per subject.",
+  "themes": {
+    "childhood": [
+      "What did your childhood home feel like? Walk me through it room by room.",
+      "What is the earliest memory you are sure is really yours?",
+      "What did a normal Saturday look like when you were eight or nine?",
+      "Who was your closest friend as a child, and what did you get up to together?",
+      "What were you afraid of as a child, and what did you do about it?",
+      "What smell or sound takes you straight back to being a kid?"
+    ],
+    "parents_and_family_history": [
+      "What did you learn from your parents — both on purpose and by accident?",
+      "What do you know about where your family came from before you?",
+      "What is a story about your grandparents that you want remembered?",
+      "In what ways are you like your father? In what ways did you decide not to be?",
+      "In what ways are you like your mother?",
+      "What was a family argument or tension that shaped you?"
+    ],
+    "friendships": [
+      "Who is a friend who changed the direction of your life? How?",
+      "Tell me about a friendship you lost. What happened?",
+      "What makes someone a real friend to you?"
+    ],
+    "education": [
+      "Which teacher do you still think about, and why?",
+      "What did school get wrong about you?",
+      "What is something you taught yourself that you are proud of?"
+    ],
+    "career": [
+      "How did you end up doing the work you do? Was it a plan or an accident?",
+      "What was the hardest professional moment you went through?",
+      "What did work teach you about people?",
+      "What would you tell someone starting out in your field today?"
+    ],
+    "relationships": [
+      "Who did you love before you met your wife, and what did it teach you?",
+      "What do you think makes a relationship last?",
+      "When have you been hardest to live with?"
+    ],
+    "marriage": [
+      "How did you meet your wife? Tell it the way you would tell it at a dinner table.",
+      "What did you notice about her first?",
+      "What is a hard period in your marriage you came through, and how?",
+      "What is an ordinary moment with her that you love?"
+    ],
+    "fatherhood": [
+      "What did becoming a father change about you?",
+      "What do you wish your children understood about you?",
+      "What are you most afraid of getting wrong as a parent?",
+      "What would you tell your grandchildren about your life?",
+      "What did you get wrong as a father, and what would you do differently?"
+    ],
+    "achievements": [
+      "What are you most proud of?",
+      "What is an achievement nobody else noticed but that mattered to you?"
+    ],
+    "failures_and_regrets": [
+      "What were your greatest mistakes?",
+      "Is there something you never apologized for that you wish you had?",
+      "What is a failure that turned out to be important?"
+    ],
+    "health_and_fitness": [
+      "How has your relationship with your body and health changed over the years?",
+      "What physical thing were you once able to do that you are proud of?",
+      "Has illness or injury ever changed how you saw your life?"
+    ],
+    "ambitions": [
+      "What did you want to become when you were twenty? What happened to that?",
+      "What is something you still want to do?",
+      "What ambition did you let go of, and was it the right call?"
+    ],
+    "life_changing_decisions": [
+      "What is the biggest decision you ever made? How did you make it?",
+      "Is there a road not taken you still think about?",
+      "When you face a hard decision, what do you actually do — step by step?"
+    ],
+    "everyday_life": [
+      "Describe a perfect ordinary day for you right now.",
+      "What do you eat when nobody is watching?",
+      "What music do you put on when you are alone in the car?",
+      "What little habit of yours drives your family crazy?"
+    ],
+    "philosophy_and_values": [
+      "What do you believe makes a meaningful life?",
+      "What is something you believe that most people around you do not?",
+      "What opinion of yours has changed the most over the years?",
+      "What do you think happens after we die, and how sure are you?",
+      "Where do you draw the line between right and wrong when it gets complicated?"
+    ],
+    "humor": [
+      "What is a joke or saying you repeat so often your family can finish it?",
+      "What is the funniest thing that ever happened to you?",
+      "What do you find funny that other people do not?"
+    ]
+  },
+  "per_person": [
+    "Tell me about {person}. What is a moment with them you want remembered?",
+    "What is something about {person} that nobody else would know?",
+    "How did {person} change you?"
+  ],
+  "per_child": {
+    "birth_story": "Tell the story of the day {child} was born, as if you were telling {child}.",
+    "milestone": "What is a milestone of {child}'s that you remember vividly?",
+    "personality_observation": "What have you noticed about who {child} is as a person?",
+    "private_joke": "What is a private joke or ritual that only you and {child} share?",
+    "conversation": "What is a conversation with {child} you never want to forget?",
+    "lesson": "What is a lesson you want {child} to carry, in your own words?",
+    "favorite_memory": "What is one of your favorite memories with {child}?",
+    "hope": "What do you hope for {child}'s future?",
+    "admiration": "What do you admire about {child}?",
+    "shared_experience": "What is something you and {child} experienced together that shaped you both?"
+  },
+  "per_period": [
+    "What was going on in your life during your {decade}? Where were you living, and who was around you?",
+    "What did you care about most during your {decade}?",
+    "What is a moment from your {decade} that you have never told anyone in full?"
+  ]
+}

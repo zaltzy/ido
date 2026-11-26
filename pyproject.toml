@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ido-os"
+version = "0.1.0"
+description = "Human legacy and digital continuity: a lifelong, local-first, evidence-grounded representation of a person"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []  # the core is pure Python standard library
+
+[project.optional-dependencies]
+backup = ["cryptography>=41"]        # AES-256-GCM for encrypted backups
+transcribe = ["faster-whisper>=1.0"] # local speech-to-text
+dev = ["pytest>=7"]
+
+[project.scripts]
+ido = "ido.cli:main"
+ido-family = "ido.family_cli:main"
+
+[tool.setuptools]
+packages = ["ido"]
+
+[tool.setuptools.package-data]
+ido = ["schema.sql", "data/*.json"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
