@@ -46,6 +46,9 @@ ido-family --as Noa talk
 ido-family --as Noa talk --then "age 40"   # the documented you at 40
 ```
 
+**On an iPhone or any phone:** run `ido serve --lan` on a home computer and
+open the printed address in Safari. See [docs/IPHONE.md](docs/IPHONE.md).
+
 Optional local model for interpretations (works fully without one):
 
 ```bash
@@ -61,6 +64,7 @@ ido config --backend ollama --model llama3.1
 - [docs/STEWARDSHIP.md](docs/STEWARDSHIP.md) — custodians, activation, backups
 - [docs/BACKUP_FORMAT.md](docs/BACKUP_FORMAT.md) — IDOBAK1 byte format
 - [docs/PERSONA_SPEC.md](docs/PERSONA_SPEC.md) — portable persona definition
+- [docs/IPHONE.md](docs/IPHONE.md) — use it from an iPhone
 - [docs/OFFLINE_INSTALL.md](docs/OFFLINE_INSTALL.md) — install with no internet
 
 ## Tests

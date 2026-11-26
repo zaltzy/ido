@@ -162,7 +162,8 @@ class Vault:
     # ------------------------------------------------------------------ setup
     @staticmethod
     def _connect(db_path: Path) -> sqlite3.Connection:
-        conn = sqlite3.connect(db_path, isolation_level=None)  # explicit transactions
+        conn = sqlite3.connect(db_path, isolation_level=None,  # explicit transactions
+                               check_same_thread=False)  # web server: one request at a time
         conn.row_factory = sqlite3.Row
         conn.execute("PRAGMA foreign_keys = ON")
         conn.execute("PRAGMA secure_delete = ON")  # privacy deletions overwrite old bytes

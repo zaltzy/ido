@@ -399,6 +399,21 @@ def cmd_audit(a, v):
     print("audit chain intact" if v.verify_audit_chain() else "AUDIT CHAIN BROKEN")
 
 
+def cmd_serve(a, v):
+    from . import web
+    host = "0.0.0.0" if a.lan else "127.0.0.1"
+    srv = web.make_server(v, host, a.port)
+    print(f"IDO.OS is running. Open http://127.0.0.1:{a.port} on this device.")
+    if a.lan:
+        for ip in web.lan_addresses():
+            print(f"On your phone (same Wi-Fi): http://{ip}:{a.port}")
+        print("Only use --lan on a home network you trust. Press Ctrl+C to stop.")
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\nstopped")
+
+
 def cmd_status(a, v):
     s = v.subject()
     print(f"{s['full_name']}  mode={v.mode}  born={s['birth_date']}  died={s['death_date'] or '-'}")
@@ -559,6 +574,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--model"); s.add_argument("--host")
 
     sub.add_parser("audit", help="verify the tamper-evident audit log")
+
+    s = sub.add_parser("serve", help="phone-friendly web interface")
+    s.add_argument("--port", type=int, default=8765)
+    s.add_argument("--lan", action="store_true", help="allow phones on the same Wi-Fi to connect")
     return p
 
 
@@ -567,7 +586,7 @@ HANDLERS = {"person": cmd_person, "principal": cmd_principal, "memory": cmd_memo
             "voice": cmd_voice, "coverage": cmd_coverage, "media": cmd_media,
             "snapshot": cmd_snapshot, "persona": cmd_persona, "chronicle": cmd_chronicle,
             "capsule": cmd_capsule, "estate": cmd_estate, "export": cmd_export,
-            "backup": cmd_backup, "eval": cmd_eval, "config": cmd_config, "audit": cmd_audit,
+            "backup": cmd_backup, "eval": cmd_eval, "config": cmd_config, "audit": cmd_audit, "serve": cmd_serve,
             "status": cmd_status}
 
 

@@ -32,5 +32,6 @@ Run `python3 -m pytest -q`. All tests run offline with no model installed.
 | 11 | Provider independence | `test_persona_prompt_is_provider_independent`, `test_legacy_does_not_depend_on_external_accounts` |
 | 12 | Fidelity evaluation categories; drift; migration | `test_generated_cases_cover_the_fidelity_categories`, `test_extractive_run_passes_all_cases`, `test_model_migration_comparison`, `test_drift_resistance_in_legacy_mode` |
 | 12 | Family feedback with consent, never redefines identity | `test_family_feedback_needs_consent_and_never_redefines_identity` |
+| 6, 9 | Phone web interface: login, interview, uploads, capsules, labelled talk, access control, CSRF, no engagement mechanics | `test_web.py` (all tests) |
 | — | End-to-end CLI (owner + family) | `test_cli.py::test_owner_and_family_cli_end_to_end` |
 | — | Tamper-evident audit | `test_audit_log_is_append_only_and_chained`, `test_memory_corrections_are_traceable` |

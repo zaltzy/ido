@@ -73,7 +73,11 @@ Status key: ✅ done · 🟡 partial · ⬜ not started
 ## M9a — Family conversational experience (priority 9) 🟡
 - ✅ `ido-family` CLI: talk, memories, recordings, photos, messages, historical personas,
   pause/stop/forget; disclosure; safety; no engagement mechanics
-- ⬜ Local web UI (stdlib HTTP server, no external assets), large-text, accessible
+- ✅ Local web UI `ido serve` (stdlib HTTP, no JavaScript, no external assets), iPhone-first:
+  interview, journal, voice/photo/video upload, capsules, talk, memories, recordings,
+  messages, settings; byte-range media for Safari; CSRF + strict CSP (`test_web.py`)
+- ⬜ HTTPS for LAN use without browser warnings
+- ⬜ Verified on a real iPhone (a-Shell on-device mode is untested)
 - ⬜ Voice conversation (local STT/TTS) honoring modality settings
 
 ## M9 — Professional autonomy (priority 10) ⬜ (gate only)
